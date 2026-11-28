@@ -25,6 +25,7 @@ import KeysPanel from "../components/KeysPanel";
 import ProjectsPanel from "../components/ProjectsPanel";
 import AppsPanel from "../components/AppsPanel";
 import VoiceButton from "../components/VoiceButton";
+import { defaultGreeting } from "../lib/greeting";
 
 type MarketRow = {
   id: string;
@@ -134,7 +135,7 @@ export default function Home() {
   const loadAgents = useCallback(async () => {
     const { data } = await supabase
       .from("agents")
-      .select("id, name, description, instructions, knowledge, visibility")
+      .select("id, name, description, instructions, knowledge, visibility, assistant_name, business_name, greeting")
       .order("created_at", { ascending: false });
     const list = (data ?? []) as Agent[];
     setAgents(list);
@@ -197,7 +198,7 @@ export default function Home() {
     (async () => {
       const { data: own } = await supabase
         .from("agents")
-        .select("id, name, description, instructions, knowledge, visibility")
+        .select("id, name, description, instructions, knowledge, visibility, assistant_name, business_name, greeting")
         .eq("id", id)
         .maybeSingle();
       if (own) {
@@ -418,7 +419,9 @@ export default function Home() {
     return <AuthForm />;
   }
 
-  const botName = activeAgent ? activeAgent.name : "Zinttech AI";
+    const botName = activeAgent
+    ? activeAgent.assistant_name || activeAgent.name
+    : "Zinttech AI";
   const orgUrl = safeUrl(activeAgent?.organization_website);
   const projectNames = Object.fromEntries(projects.map((p) => [p.id, p.name]));
   const convoTitle =
@@ -509,9 +512,12 @@ export default function Home() {
             <div className="flex h-full items-center justify-center px-4 text-center">
               {activeAgent ? (
                 <div>
-                  <div className="text-2xl font-semibold text-white/90 md:text-3xl">
-                    {activeAgent.name}
+                                    <div className="text-2xl font-semibold text-white/90 md:text-3xl">
+                    {activeAgent.assistant_name || activeAgent.name}
                   </div>
+                  <p className="mt-2 text-white/80">
+                    {activeAgent.greeting?.trim() || defaultGreeting(activeAgent)}
+                  </p>
                   {activeAgent.description && (
                     <p className="mt-2 text-white/60">
                       {activeAgent.description}

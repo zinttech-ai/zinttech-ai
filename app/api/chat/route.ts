@@ -46,7 +46,9 @@ export async function POST(req: Request) {
 
       const { data: found } = await admin
         .from("agents")
-        .select("name, instructions, knowledge, visibility, user_id")
+                .select(
+          "name, instructions, knowledge, visibility, user_id, assistant_name, business_name"
+        )
         .eq("id", agentId)
         .maybeSingle();
 
@@ -75,10 +77,12 @@ export async function POST(req: Request) {
           .insert({ visitor_id: uid, agent_id: agentId });
       }
 
-      agent = {
+            agent = {
         name: found.name,
         instructions: found.instructions,
         knowledge: found.knowledge,
+        assistant_name: found.assistant_name,
+        business_name: found.business_name,
       };
     }
 

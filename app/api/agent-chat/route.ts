@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createHash } from "crypto";
 import { generateReply } from "../../../lib/ai";
+import { defaultGreeting } from "../../../lib/greeting";
 
 const PER_MINUTE_LIMIT = 20;
 const MONTHLY_LIMIT = 500;
@@ -95,7 +96,9 @@ async function authorize(req: Request) {
 
   const { data: agent } = await client
     .from("agents")
-    .select("name, description, instructions, knowledge")
+        .select(
+      "name, description, instructions, knowledge, assistant_name, business_name, greeting"
+    )
     .eq("id", keyRow.agent_id)
     .maybeSingle();
   if (!agent) {
@@ -117,8 +120,12 @@ export async function OPTIONS(req: Request) {
 export async function GET(req: Request) {
   const auth = await authorize(req);
   if ("fail" in auth) return auth.fail;
-  return respond(
-    { name: auth.agent.name, description: auth.agent.description ?? "" },
+    return respond(
+    {
+      name: auth.agent.assistant_name || auth.agent.name,
+      description: auth.agent.description ?? "",
+      greeting: auth.agent.greeting?.trim() || defaultGreeting(auth.agent),
+    },
     200,
     auth.origin
   );
@@ -181,14 +188,21 @@ export async function POST(req: Request) {
       .eq("id", keyRow.id);
 
     try {
-      const text = await generateReply(messages, undefined, {
+            const text = await generateReply(messages, undefined, {
         name: agent.name,
         instructions: agent.instructions,
         knowledge: agent.knowledge,
+        assistant_name: agent.assistant_name,
+        business_name: agent.business_name,
       });
       return respond({ reply: text }, 200, origin);
     } catch (e) {
-      console.error("AGENT CHAT FAILED:", e);
+           console.error("AGENT CHAT FAILED:", {
+        provider: process.env.AI_PROVIDER,
+        model: process.env.CLAUDE_MODEL,
+        hasClaudeKey: !!process.env.ANTHROPIC_API_KEY,
+        error: String(e),
+      });
       const busy = String(e).includes("429");
       return respond(
         {

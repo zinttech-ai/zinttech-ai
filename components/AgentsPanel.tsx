@@ -9,12 +9,15 @@ type Props = {
   onClose: () => void;
   onChanged: () => Promise<void> | void;
   onChat: (agent: Agent) => void;
-    onKeys: (agent: Agent) => void;
+  onKeys: (agent: Agent) => void;
 };
 
 type Draft = {
   id?: string;
   name: string;
+  assistant_name: string;
+  business_name: string;
+  greeting: string;
   description: string;
   instructions: string;
   knowledge: string;
@@ -23,11 +26,17 @@ type Draft = {
 
 const blank: Draft = {
   name: "",
+  assistant_name: "",
+  business_name: "",
+  greeting: "",
   description: "",
   instructions: "",
   knowledge: "",
   visibility: "private",
 };
+
+const field =
+  "w-full rounded-lg bg-neutral-700 px-3 py-2 text-base outline-none";
 
 export default function AgentsPanel({
   userId,
@@ -55,6 +64,9 @@ export default function AgentsPanel({
     setMessage("");
     const fields = {
       name: draft.name.trim(),
+      assistant_name: draft.assistant_name.trim(),
+      business_name: draft.business_name.trim(),
+      greeting: draft.greeting.trim(),
       description: draft.description.trim(),
       instructions: draft.instructions,
       knowledge: draft.knowledge,
@@ -139,17 +151,23 @@ export default function AgentsPanel({
                       {a.visibility === "public" ? "Public" : "Private"}
                     </span>
                   </div>
+                  {a.assistant_name && (
+                    <p className="mt-1 text-xs text-white/50">
+                      Introduces itself as {a.assistant_name}
+                      {a.business_name ? ` for ${a.business_name}` : ""}
+                    </p>
+                  )}
                   {a.description && (
                     <p className="mt-1 text-sm text-white/60">{a.description}</p>
                   )}
-                  <div className="mt-3 flex gap-2 text-sm">
+                  <div className="mt-3 flex flex-wrap gap-2 text-sm">
                     <button
                       onClick={() => onChat(a)}
                       className="rounded-lg bg-white/15 px-3 py-1.5 hover:bg-white/25"
                     >
                       Chat
                     </button>
-                                        <button
+                    <button
                       onClick={() => onKeys(a)}
                       className="rounded-lg px-3 py-1.5 text-white/70 hover:bg-white/10"
                     >
@@ -161,6 +179,9 @@ export default function AgentsPanel({
                         setDraft({
                           id: a.id,
                           name: a.name,
+                          assistant_name: a.assistant_name ?? "",
+                          business_name: a.business_name ?? "",
+                          greeting: a.greeting ?? "",
                           description: a.description ?? "",
                           instructions: a.instructions ?? "",
                           knowledge: a.knowledge ?? "",
@@ -187,9 +208,11 @@ export default function AgentsPanel({
         {draft && (
           <div className="space-y-4">
             <div>
-              <label className="mb-1 block text-sm text-white/70">Name</label>
+              <label className="mb-1 block text-sm text-white/70">
+                Agent name (shown in your list and the Marketplace)
+              </label>
               <input
-                className="w-full rounded-lg bg-neutral-700 px-3 py-2 text-base outline-none"
+                className={field}
                 maxLength={60}
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -197,12 +220,62 @@ export default function AgentsPanel({
               />
             </div>
 
+            <div className="rounded-xl bg-neutral-900 p-4">
+              <h3 className="mb-3 text-sm font-semibold">
+                How it introduces itself
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-sm text-white/70">
+                    Assistant name
+                  </label>
+                  <input
+                    className={field}
+                    maxLength={40}
+                    value={draft.assistant_name}
+                    onChange={(e) =>
+                      setDraft({ ...draft, assistant_name: e.target.value })
+                    }
+                    placeholder="Zura"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm text-white/70">
+                    Business or organization name
+                  </label>
+                  <input
+                    className={field}
+                    maxLength={80}
+                    value={draft.business_name}
+                    onChange={(e) =>
+                      setDraft({ ...draft, business_name: e.target.value })
+                    }
+                    placeholder="Ada's Bakery"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm text-white/70">
+                    Greeting (optional)
+                  </label>
+                  <textarea
+                    className={`${field} h-20 resize-none md:text-sm`}
+                    maxLength={300}
+                    value={draft.greeting}
+                    onChange={(e) =>
+                      setDraft({ ...draft, greeting: e.target.value })
+                    }
+                    placeholder="Leave empty for: Hi! I'm Zura, the AI assistant for Ada's Bakery. How can I help you today?"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="mb-1 block text-sm text-white/70">
                 Short description
               </label>
               <input
-                className="w-full rounded-lg bg-neutral-700 px-3 py-2 text-base outline-none"
+                className={field}
                 maxLength={200}
                 value={draft.description}
                 onChange={(e) =>
@@ -217,13 +290,13 @@ export default function AgentsPanel({
                 Instructions: what should this agent do?
               </label>
               <textarea
-                className="h-32 w-full resize-none rounded-lg bg-neutral-700 p-3 text-base outline-none md:text-sm"
+                className={`${field} h-32 resize-none md:text-sm`}
                 maxLength={4000}
                 value={draft.instructions}
                 onChange={(e) =>
                   setDraft({ ...draft, instructions: e.target.value })
                 }
-                placeholder="You are the sales assistant for Ada's Bakery. Be friendly and brief. Help customers choose cakes and collect their order details. When they are ready to pay, send them the payment link."
+                placeholder="Be friendly and brief. Help customers choose cakes and collect their order details. When they are ready to pay, send them the payment link."
               />
             </div>
 
@@ -232,7 +305,7 @@ export default function AgentsPanel({
                 Knowledge: facts the agent should know
               </label>
               <textarea
-                className="h-40 w-full resize-none rounded-lg bg-neutral-700 p-3 text-base outline-none md:text-sm"
+                className={`${field} h-40 resize-none md:text-sm`}
                 maxLength={12000}
                 value={draft.knowledge}
                 onChange={(e) =>

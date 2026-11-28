@@ -25,6 +25,7 @@
 
   var sending = false;
   var loaded = false;
+    var greeting = "Hi! How can I help you today?";
 
   function esc(s) {
     return String(s)
@@ -76,7 +77,8 @@
     .foot{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e5e5;background:#fff}
     input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d4d4d4;border-radius:10px;font-size:16px;outline:none;color:#111;background:#fff}
     .send{background:${color};color:#fff;border:0;border-radius:10px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer}
-    .note{font-size:10px;color:#777;text-align:center;padding:0 10px 8px;background:#fff}
+    .note      <div class="note">AI can make mistakes. Please check important details. <a href="${base}" target="_blank" rel="noopener noreferrer">Powered by Zinttech AI</a></div>
+        .note a{color:inherit}
     @media (max-width:480px){
       .panel{right:12px;left:12px;width:auto;bottom:84px;height:calc(100vh - 110px);height:calc(100dvh - 110px)}
     }
@@ -96,7 +98,7 @@
         <input type="text" placeholder="Type your message..." maxlength="1000" />
         <button class="send">Send</button>
       </div>
-      <div class="note">AI can make mistakes. Please check important details.</div>
+      <div class="note">AI can make mistakes. Please check important details. <a href="${base}" target="_blank" rel="noopener noreferrer">Powered by Zinttech AI</a></div>
     </div>
   `;
 
@@ -124,7 +126,7 @@
 
   function render() {
     msgs.innerHTML = "";
-    addMsg("assistant", "Hi! How can I help you today?");
+        addMsg("assistant", greeting);
     history.forEach(function (m) {
       addMsg(m.role, m.content);
     });
@@ -143,9 +145,13 @@
       .then(function (r) {
         return r.json();
       })
-      .then(function (d) {
+            .then(function (d) {
         if (d.name) title.textContent = d.name;
-        else if (d.error) addMsg("assistant", d.error);
+        if (d.greeting) {
+          greeting = d.greeting;
+          if (history.length === 0) render();
+        }
+        if (d.error) addMsg("assistant", d.error);
       })
       .catch(function () {});
   }

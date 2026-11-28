@@ -38,7 +38,10 @@ export type Agent = {
   description: string;
   instructions: string;
   knowledge: string;
-  visibility: "public" | "private";
+    visibility: "public" | "private";
+  assistant_name?: string;
+  business_name?: string;
+  greeting?: string;
   creator_name?: string;
   organization_name?: string;
   organization_website?: string;

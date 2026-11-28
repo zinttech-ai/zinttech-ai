@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { PRODUCT_KNOWLEDGE } from "./product-knowledge";
 
 export type Msg = { role: "user" | "assistant"; content: string };
 
@@ -13,6 +14,8 @@ export type AgentConfig = {
   name: string;
   instructions: string;
   knowledge?: string | null;
+  assistant_name?: string | null;
+  business_name?: string | null;
 };
 
 export type ProjectConfig = {
@@ -67,7 +70,7 @@ function buildSystemPrompt(
   profile?: UserProfile,
   project?: ProjectConfig
 ): string {
-  let prompt = BASE_PROMPT;
+    let prompt = BASE_PROMPT + "\n\n" + PRODUCT_KNOWLEDGE;
   prompt += `\nToday's date is ${todayString()}.`;
   if (profile?.display_name)
     prompt += `\nThe user's name is ${profile.display_name.slice(0, 60)}.`;
@@ -84,14 +87,24 @@ function buildSystemPrompt(
 }
 
 function buildAgentPrompt(agent: AgentConfig): string {
-  let prompt = `You are "${agent.name.slice(0, 60)}", an AI agent built on Zinttech AI. Stay in this role.`;
+  const who = (agent.assistant_name || agent.name).trim().slice(0, 60);
+  const biz = (agent.business_name || "").trim().slice(0, 80);
+  const intro = biz
+    ? `Hi, I am ${who}, the AI assistant for ${biz}.`
+    : `Hi, I am ${who}, an AI assistant.`;
+
+  let prompt = biz
+    ? `You are ${who}, the AI assistant for ${biz}.`
+    : `You are ${who}, an AI assistant.`;
+  prompt += ` Stay in this role. The customer already sees a greeting with your name before they write, so do not repeat your introduction in every reply. If someone asks who you are, say your name and who you work for, for example: ${intro}`;
+  prompt += ` Speak as part of the business, not as a separate company. Only mention Zinttech AI if someone asks what technology you run on, and then say honestly that you are an AI assistant running on Zinttech AI. Never claim to be a human.`;
   prompt += `\nToday's date is ${todayString()}.`;
   prompt += `\n\nInstructions from your owner:\n${agent.instructions.slice(0, 4000)}`;
   if (agent.knowledge) {
-    prompt += `\n\nBusiness knowledge you can rely on. Answer from it. If the answer is not in it, say you are not sure and suggest contacting the owner instead of guessing:\n${agent.knowledge.slice(0, 12000)}`;
+    prompt += `\n\nBusiness knowledge you can rely on. Answer from it. If the answer is not in it, say you are not sure and suggest contacting the business instead of guessing:\n${agent.knowledge.slice(0, 12000)}`;
   }
   prompt +=
-    "\n\nRules: If someone sincerely asks, say you are an AI assistant. Never ask for card numbers or other payment details in the chat. When a customer is ready to pay, give them the payment link from your knowledge if there is one, and otherwise tell them how to contact the owner. Keep replies short and conversational, and use Markdown only where it truly helps.";
+    "\n\nRules: If someone sincerely asks, say you are an AI assistant. Never ask for card numbers or other payment details in the chat. When a customer is ready to pay, give them the payment link from your knowledge if there is one, and otherwise tell them how to contact the business. Keep replies short and conversational, and use Markdown only where it truly helps.";
   return prompt;
 }
 
