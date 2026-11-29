@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Profile } from "../lib/types";
 import Avatar from "./Avatar";
+import Logo from "./Logo";
 
 export type Conversation = {
   id: string;
@@ -84,7 +85,7 @@ export default function Sidebar({
         }`}
       >
         <div className="flex items-center justify-between px-2 py-3">
-          <span className="text-xl font-bold">Zinttech AI</span>
+          <Logo />
           <button
             onClick={onClose}
             aria-label="Close sidebar"

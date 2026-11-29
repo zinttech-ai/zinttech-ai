@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { PRODUCT_KNOWLEDGE } from "./product-knowledge";
+import { COMPANY_KNOWLEDGE } from "./company-knowledge";
 
 export type Msg = { role: "user" | "assistant"; content: string };
 
@@ -70,7 +71,8 @@ function buildSystemPrompt(
   profile?: UserProfile,
   project?: ProjectConfig
 ): string {
-    let prompt = BASE_PROMPT + "\n\n" + PRODUCT_KNOWLEDGE;
+      let prompt =
+    BASE_PROMPT + "\n\n" + PRODUCT_KNOWLEDGE + "\n\n" + COMPANY_KNOWLEDGE;
   prompt += `\nToday's date is ${todayString()}.`;
   if (profile?.display_name)
     prompt += `\nThe user's name is ${profile.display_name.slice(0, 60)}.`;

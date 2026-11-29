@@ -26,6 +26,7 @@ import ProjectsPanel from "../components/ProjectsPanel";
 import AppsPanel from "../components/AppsPanel";
 import VoiceButton from "../components/VoiceButton";
 import { defaultGreeting } from "../lib/greeting";
+import Landing from "../components/Landing";
 
 type MarketRow = {
   id: string;
@@ -98,6 +99,7 @@ export default function Home() {
   const [showAgents, setShowAgents] = useState(false);
   const [showProjects, setShowProjects] = useState(false);
   const [showApps, setShowApps] = useState(false);
+    const [showAuth, setShowAuth] = useState<null | "signin" | "signup">(null);
   const [keysFor, setKeysFor] = useState<Agent | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -415,8 +417,15 @@ export default function Home() {
   if (!ready) {
     return <div className="min-h-dvh bg-neutral-900" />;
   }
-  if (!session) {
-    return <AuthForm />;
+   if (!session) {
+    return showAuth ? (
+      <AuthForm initialMode={showAuth} onBack={() => setShowAuth(null)} />
+    ) : (
+      <Landing
+        onSignIn={() => setShowAuth("signin")}
+        onSignUp={() => setShowAuth("signup")}
+      />
+    );
   }
 
     const botName = activeAgent
@@ -462,7 +471,10 @@ export default function Home() {
         }}
         onOpenProfile={() => setShowProfile(true)}
         onOpenSettings={() => router.push("/settings")}
-        onSignOut={() => supabase.auth.signOut()}
+                onSignOut={() => {
+          supabase.auth.signOut();
+          setShowAuth(null);
+        }}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">

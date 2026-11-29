@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
+/* Zinttech AI theme: near-black with a maroon undertone, silver for the mark */
+@theme {
+  --color-neutral-50: #f7f5f5;
+  --color-neutral-100: #ece8e8;
+  --color-neutral-200: #d8d2d3;
+  --color-neutral-300: #b9b0b2;
+  --color-neutral-400: #8a7a7d;
+  --color-neutral-500: #5f4d51;
+  --color-neutral-600: #3a272c;
+  --color-neutral-700: #2a1a1f;
+  --color-neutral-800: #1a0d11;
+  --color-neutral-900: #0f0508;
+  --color-neutral-950: #080204;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: #0f0508;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: #f2eeee;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgba(160, 24, 40, 0.55);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a272c transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #c9c9c6;
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+}
+
+/* Page background: a maroon glow at the top and faint diagonal lines like the logo bars */
+.h-dvh.bg-neutral-900,
+.min-h-dvh.bg-neutral-900 {
+  background-image:
+    radial-gradient(900px 480px at 50% -8%, rgba(122, 18, 30, 0.3), transparent 70%),
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 96px,
+      rgba(255, 255, 255, 0.018) 96px 98px
+    );
+}
+
+/* Sidebar and top bars: from heavy red to near-black */
+.bg-\[\#5c0d0d\] {
+  background-color: #12060a;
+}
+aside.bg-\[\#5c0d0d\] {
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Main buttons and highlights: silver with dark text */
+.bg-\[\#7a1212\] {
+  background-color: #cfcfcc;
+  background-image: linear-gradient(180deg, #e6e6e3, #bcbcb9);
+  color: #14070a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.hover\:bg-\[\#931818\]:hover {
+  background-color: #e0e0dd;
+  background-image: linear-gradient(180deg, #f4f4f1, #cdcdca);
+}
+.border-\[\#7a1212\] {
+  border-color: #c9c9c6;
+}
+
+/* Panels: a hairline edge and depth */
+.bg-neutral-800.rounded-2xl {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.overflow-y-auto.rounded-2xl.bg-neutral-800 {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+.rounded-2xl.bg-neutral-800.p-2:focus-within {
+  border-color: rgba(201, 201, 198, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
